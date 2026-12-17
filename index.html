@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phan chí vỹ | Hệ Thống Key 3D</title>
+  <style>
+    :root {
+      --bg-dark: #040914;
+      --bg-card: rgba(10, 22, 48, 0.88);
+      --blue-main: #00a2ff;
+      --blue-deep: #004ecc;
+      --cyan-accent: #00e5ff;
+      --text-main: #eef5ff;
+      --text-muted: #8ea9cc;
+      --border-3d: rgba(0, 162, 255, 0.38);
+      --success: #00e676;
+      --warning: #ffb300;
+      --danger: #ff5252;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top center, #0d2858 0%, var(--bg-dark) 55%, #02050a 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px 14px 44px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Header 3D */
+    .header {
+      text-align: center;
+      padding: 22px 16px;
+      margin-bottom: 16px;
+      background: linear-gradient(145deg, rgba(14, 36, 80, 0.92), rgba(4, 10, 24, 0.96));
+      border: 1px solid var(--border-3d);
+      border-radius: 18px;
+      box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.75),
+        0 0 24px rgba(0, 119, 255, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .brand-title {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 0%, #66c7ff 50%, #0077ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 10px rgba(0, 140, 255, 0.65));
+      margin-bottom: 6px;
+    }
+
+    .brand-sub {
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(0, 162, 255, 0.12);
+      border: 1px solid rgba(0, 162, 255, 0.35);
+      color: #80d8ff;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warning);
+      box-shadow: 0 0 8px var(--warning);
+    }
+    .dot.online {
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+    }
+
+    /* Thanh thông tin TK - MK - SD khách (luôn hiển thị rõ) */
+    .account-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 14px;
+      background: linear-gradient(160deg, rgba(12, 31, 68, 0.92), rgba(5, 13, 30, 0.96));
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .acc-item {
+      background: rgba(2, 8, 20, 0.65);
+      border: 1px solid rgba(0, 162, 255, 0.25);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .acc-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+    }
+
+    .acc-value {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      word-break: break-all;
+    }
+
+    .acc-value.balance {
+      color: var(--cyan-accent);
+      text-shadow: 0 0 10px rgba(0, 229, 255, 0.45);
+    }
+
+    .acc-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 11px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border-3d);
+      background: linear-gradient(180deg, #0f254f, #071229);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #030814, 0 8px 16px rgba(0, 0, 0, 0.5);
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(180deg, #1aa3ff, #005ce6);
+      color: #fff;
+      border-color: #66c2ff;
+      box-shadow: 0 4px 0 #003894, 0 0 18px rgba(0, 140, 255, 0.55);
+      transform: translateY(1px);
+    }
+
+    /* Cards 3D */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-3d);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #e6f4ff;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .price-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .price-box {
+      background: linear-gradient(160deg, #0b1e42, #050d1e);
+      border: 1px solid rgba(0, 162, 255, 0.25);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .price-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .price-value {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--cyan-accent);
+      text-shadow: 0 0 12px rgba(0, 229, 255, 0.45);
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 162, 255, 0.35);
+      background: #040b19;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--cyan-accent);
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.3);
+    }
+
+    .btn-3d {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #1ea7ff 0%, #0058e6 100%);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #003594, 0 10px 20px rgba(0, 110, 255, 0.4);
+      transition: transform 0.1s ease;
+    }
+
+    .btn-3d:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #003594;
+    }
+
+    .btn-dark {
+      background: linear-gradient(180deg, #16305f, #0a1833);
+      border: 1px solid rgba(0, 162, 255, 0.35);
+      box-shadow: 0 3px 0 #040a18;
+    }
+
+    .btn-sm {
+      width: auto;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 8px;
+      box-shadow: 0 3px 0 #003594;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid rgba(0, 162, 255, 0.15);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 12px;
+      background: #0d234a;
+      color: #80d8ff;
+      border: 1px solid rgba(0, 162, 255, 0.35);
+    }
+
+    .rank-1 {
+      background: linear-gradient(135deg, #ffe066, #ff9900);
+      color: #1a0f00;
+      border: none;
+      box-shadow: 0 0 12px rgba(255, 196, 0, 0.6);
+    }
+    .rank-2 {
+      background: linear-gradient(135deg, #e0f2fe, #94a3b8);
+      color: #0f172a;
+      border: none;
+    }
+    .rank-3 {
+      background: linear-gradient(135deg, #f5b98e, #b45309);
+      color: #fff;
+      border: none;
+    }
+
+    .alert-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      background: rgba(0, 162, 255, 0.12);
+      border: 1px solid rgba(0, 162, 255, 0.35);
+      display: none;
+      word-break: break-word;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <div class="header">
+      <div class="brand-title">Phan chí vỹ</div>
+      <div class="brand-sub">Hệ Thống Key 1H 3D • Đồng Bộ Đa Thiết Bị</div>
+      <div class="status-pill">
+        <span id="statusDot" class="dot"></span>
+        <span id="statusText">Đang kết nối máy chủ Worker...</span>
+      </div>
+    </div>
+
+    <!-- THANH HIỂN THỊ TK - MK - SD CỦA KHÁCH -->
+    <div class="account-bar">
+      <div class="acc-item">
+        <div class="acc-label">Tài khoản (TK)</div>
+        <div id="displayUser" class="acc-value">Chưa đăng nhập</div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-label">Mật khẩu (MK)</div>
+        <div id="displayPass" class="acc-value">••••••</div>
+      </div>
+      <div class="acc-item">
+        <div class="acc-label">Số dư (SD)</div>
+        <div id="displayBalance" class="acc-value balance">0đ</div>
+      </div>
+      <div class="acc-actions">
+        <button class="btn-3d btn-sm btn-dark" onclick="togglePassVisibility()">Hiện/Ẩn MK</button>
+        <button class="btn-3d btn-sm btn-dark" onclick="logoutCustomer()">Đăng xuất</button>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('auth', this)">👤 TK Khách</button>
+      <button class="tab-btn" onclick="switchTab('shop', this)">🛒 Mua Key</button>
+      <button class="tab-btn" onclick="switchTab('leaderboard', this)">🏆 Top Thi Đua</button>
+      <button class="tab-btn" onclick="switchTab('admin', this)">🛡️ Admin</button>
+    </div>
+
+    <!-- TAB 1: TÀI KHOẢN KHÁCH (TK / MK / SD) -->
+    <div id="tab-auth" class="tab-panel active">
+      <div class="card">
+        <div class="card-title"><span>Đăng Nhập / Đăng Ký Tài Khoản Khách</span></div>
+        <div class="form-group">
+          <label>Tài khoản (TK)</label>
+          <input id="custUser" type="text" placeholder="Nhập tên tài khoản..." />
+        </div>
+        <div class="form-group">
+          <label>Mật khẩu (MK)</label>
+          <input id="custPass" type="text" placeholder="Nhập mật khẩu..." />
+        </div>
+        <div class="form-group">
+          <label>Vai trò</label>
+          <select id="custRole">
+            <option value="customer">Khách lẻ (700đ / key 1h)</option>
+            <option value="ctv">CTV / Reseller (550đ / key 1h)</option>
+          </select>
+        </div>
+        <div class="btn-row">
+          <button class="btn-3d" onclick="saveCustomerAccount('login')">Đăng Nhập</button>
+          <button class="btn-3d btn-dark" onclick="saveCustomerAccount('register')">Đăng Ký Mới</button>
+        </div>
+        <div id="authResult" class="alert-box"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Nạp Tiền Tự Động</span>
+          <span style="font-size:12px;color:#00e5ff;">Tối thiểu: 5.000đ</span>
+        </div>
+        <div class="form-group">
+          <label>Số tiền muốn nạp (VNĐ)</label>
+          <input id="depositAmount" type="number" min="5000" step="1000" placeholder="Ví dụ: 10000" />
+        </div>
+        <button class="btn-3d" onclick="requestDeposit()">Tạo Lệnh Nạp Tiền</button>
+        <div id="depositResult" class="alert-box"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: MUA KEY -->
+    <div id="tab-shop" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>Bảng Giá Key 1H</span>
+          <span style="font-size:12px;color:#00e5ff;">Nạp tối thiểu: 5.000đ</span>
+        </div>
+        <div class="price-grid">
+          <div class="price-box">
+            <div class="price-label">Giá CTV</div>
+            <div class="price-value">550đ</div>
+          </div>
+          <div class="price-box">
+            <div class="price-label">Giá Khách Lẻ</div>
+            <div class="price-value">700đ</div>
+          </div>
+          <div class="price-box">
+            <div class="price-label">Kho Key 1H</div>
+            <div id="stockCount" class="price-value">--</div>
+          </div>
+        </div>
+        <button class="btn-3d" onclick="buyKey()">Mua Key 1H Ngay</button>
+        <div id="buyResult" class="alert-box"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: TOP THI ĐUA -->
+    <div id="tab-leaderboard" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>🏆 Bảng Xếp Hạng Top Thi Đua</span>
+          <button class="btn-3d btn-sm" onclick="loadLeaderboard()">Làm mới</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Hạng</th>
+                <th>Thành viên</th>
+                <th>Vai trò</th>
+                <th>Tổng Key / Nạp</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody">
+              <tr>
+                <td colspan="4" style="text-align:center;color:#8ea9cc;padding:18px;">
+                  Đang tải dữ liệu Top Thi Đua...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: ADMIN -->
+    <div id="tab-admin" class="tab-panel">
+      <div class="card">
+        <div class="card-title"><span>Đăng Nhập Admin (Đồng Bộ Đa Thiết Bị)</span></div>
+        <div class="form-group">
+          <label>ADMIN_USER</label>
+          <input
